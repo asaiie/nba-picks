@@ -43,6 +43,8 @@ const stamp = (ms) =>
     hour: "numeric",
     minute: "2-digit",
   }).format(ms);
+const LOCK =
+  '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const logo = (t) =>
   `<img class="logo" alt="" src="https://cdn.nba.com/logos/nba/${IDS[t]}/primary/L/logo.svg">`;
 const options = (teams, value) =>
@@ -221,7 +223,7 @@ function games() {
                     const p = state.picks.find(
                       (p) => p.user_id === u.id && p.game_id === g.id,
                     );
-                    return `<td class="${u.id === state.user?.id ? "mine" : ""}">${u.id === state.user?.id && canPick(g, now) ? `<div class="pickbuttons">${[g.away, g.home].map((t) => `<button data-game="${esc(g.id)}" data-team="${t}" class="${p?.team === t ? "selected" : ""}" aria-label="Pick ${NAMES[t]}" aria-pressed="${p?.team === t}">${t}</button>`).join("")}</div>` : `<span class="pill ${g.status === "final" ? (p?.team === g.winner ? "good" : "bad") : "neutral"}" ${g.status === "final" ? `aria-label="${p?.team || "Missed pick"}: ${p?.team === g.winner ? "correct" : "incorrect"}"` : ""}>${p?.team || "—"}${g.status === "final" ? (p?.team === g.winner ? " ✓" : " ×") : ""}</span>`}</td>`;
+                    return `<td class="${u.id === state.user?.id ? "mine" : ""}">${u.id === state.user?.id && canPick(g, now) ? `<div class="pickbuttons">${[g.away, g.home].map((t) => `<button data-game="${esc(g.id)}" data-team="${t}" class="${p?.team === t ? "selected" : ""}" aria-label="Pick ${NAMES[t]}" aria-pressed="${p?.team === t}">${t}</button>`).join("")}</div>` : p?.hidden ? `<span class="pill neutral hidden-pick" role="img" aria-label="${esc(u.name)} has picked; revealed at tip-off" title="Picked · revealed at tip-off">${LOCK}</span>` : `<span class="pill ${g.status === "final" ? (p?.team === g.winner ? "good" : "bad") : "neutral"}" ${g.status === "final" ? `aria-label="${p?.team || "Missed pick"}: ${p?.team === g.winner ? "correct" : "incorrect"}"` : ""}>${p?.team || "—"}${g.status === "final" ? (p?.team === g.winner ? " ✓" : " ×") : ""}</span>`}</td>`;
                   })
                   .join("")}</tr>`,
             )

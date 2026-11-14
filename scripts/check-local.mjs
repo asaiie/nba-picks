@@ -59,7 +59,13 @@ assert.equal(
   200,
 );
 let state = (await call("state", undefined, a.cookie)).data;
-assert(state.picks.some((p) => p.game_id === game.id && p.user_id === 2));
+const hiddenPick = state.picks.find((p) => p.game_id === game.id && p.user_id === 2);
+assert(hiddenPick?.hidden && hiddenPick.team === null, "friend's pick is hidden before tip-off");
+assert.equal(
+  (await call("state", undefined, b.cookie)).data.picks.find((p) => p.game_id === game.id && p.user_id === 2)?.team,
+  "BOS",
+  "own pick is always visible",
+);
 assert(!state.picks.some((p) => p.game_id === game.id && p.user_id === 1));
 assert.equal(
   (await call("pick", { game_id: game.id, team: "LAL" }, b.cookie)).status,
@@ -73,6 +79,11 @@ assert.equal(
 assert.equal(
   (await call("pick", { game_id: game.id, team: "NYK" }, b.cookie)).status,
   409,
+);
+assert.equal(
+  (await call("state", undefined, a.cookie)).data.picks.find((p) => p.game_id === game.id && p.user_id === 2)?.team,
+  "BOS",
+  "friend's pick is revealed at tip-off",
 );
 assert.equal(
   (

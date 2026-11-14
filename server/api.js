@@ -167,15 +167,19 @@ export async function onRequest({ request, env }) {
       return response;
     }
     if (path === "state" && request.method === "GET") {
-      const [users, games, picks, predictions, outcomes] = await Promise.all(
-        [
-          "SELECT id,name FROM users ORDER BY id",
-          "SELECT * FROM games ORDER BY tipoff,id",
-          "SELECT * FROM picks",
-          "SELECT * FROM predictions",
-          "SELECT * FROM outcomes",
-        ].map((sql) => query(sql).all()),
-      );
+      const [users, games, picks, predictions, outcomes] = await Promise.all([
+        query("SELECT id,name FROM users ORDER BY id").all(),
+        query("SELECT * FROM games ORDER BY tipoff,id").all(),
+        // Other players' picks stay hidden until tip-off (or a final result).
+        // Hidden picks reveal only that a pick exists: no team, no timestamp.
+        query(
+          "SELECT user_id,game_id,CASE WHEN shown THEN team END AS team,CASE WHEN shown THEN updated END AS updated,NOT shown AS hidden FROM (SELECT p.*,(p.user_id IS ? OR g.tipoff<=? OR g.status='final') AS shown FROM picks p JOIN games g ON g.id=p.game_id)",
+          user?.id ?? null,
+          now,
+        ).all(),
+        query("SELECT * FROM predictions").all(),
+        query("SELECT * FROM outcomes").all(),
+      ]);
       return json({
         user,
         ...(user?.admin ? { sync: await syncStatus(db) } : {}),

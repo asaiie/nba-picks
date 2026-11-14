@@ -308,6 +308,9 @@ th.mine {
 .neutral {
   color: var(--ink);
 }
+.hidden-pick {
+  opacity: 0.55;
+}
 .pickbuttons {
   display: flex;
   justify-content: center;
