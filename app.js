@@ -213,7 +213,7 @@ function games() {
     timeZone: "UTC",
   }).format(new Date(day + "T12:00:00Z"));
   $("#content").innerHTML =
-    `<div class="heading"><div><h1>${dateLabel}</h1></div><div class="toolbar"><button id="prev" aria-label="Previous day">←</button><input type="date" id="date" aria-label="Game date" value="${day}"><button id="next" aria-label="Next day">→</button><button id="today">Today</button></div></div>${state.user ? `<div class="meta"><strong>${remaining} ${remaining === 1 ? "pick" : "picks"} left</strong></div>` : ""}<section class="panel">${
+    `<div class="heading"><div><h1>${dateLabel}</h1></div><div class="toolbar"><button id="prev" aria-label="Previous day">←</button><input type="date" id="date" aria-label="Game date" value="${day}"><button id="next" aria-label="Next day">→</button><button id="today">Today</button></div></div>${state.user ? `<div class="meta"><strong>${remaining} ${remaining === 1 ? "pick" : "picks"} left</strong></div>` : `<div class="meta"><strong>Sign in to make your picks</strong></div>`}<section class="panel">${
       list.length
         ? `<table class="games-table">${predHead("Matchup")}<tbody>${list
             .map(
