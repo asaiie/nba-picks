@@ -815,3 +815,30 @@ th.mine {
   overflow-x: auto;
 }
 .games-table, .prediction-table { min-width: 440px; }
+
+/* Accuracy chart */
+.acc-chart { padding: 16px 16px 8px; }
+.acc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 13px; }
+.acc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.acc-legend span.acc-me { font-weight: 600; }
+.acc-legend i, .acc-tip i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.acc-plot { position: relative; }
+.acc-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.acc-grid line { stroke: var(--line); stroke-width: 1; }
+.acc-grid text, .acc-end { fill: var(--muted); font: 11px "IBM Plex Mono", monospace; }
+.acc-end { fill: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-size: 12px; }
+.acc-end .v { font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+.acc-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.acc-line.acc-me { stroke-width: 3; }
+.acc-hair { stroke: var(--muted); stroke-width: 1; }
+.acc-dot { stroke: var(--paper); stroke-width: 2; }
+.acc-plot rect:focus { outline: none; }
+.acc-tip { position: absolute; top: 8px; display: grid; grid-template-columns: 14px auto auto auto; column-gap: 12px; row-gap: 4px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; font-size: 13px; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / .08); white-space: nowrap; }
+.acc-tip[hidden] { display: none; }
+.acc-tip-day { grid-column: 1 / -1; color: var(--muted); margin-bottom: 4px; }
+.acc-row { display: contents; }
+.acc-tip b { font: 600 13px "IBM Plex Mono", monospace; text-align: right; }
+.acc-tip span { color: var(--muted); }
+.acc-tip .acc-rec { font-family: "IBM Plex Mono", monospace; text-align: right; }
+.acc-end.acc-me { font-weight: 600; }
+.acc-tip .acc-me span { color: var(--ink); font-weight: 600; }

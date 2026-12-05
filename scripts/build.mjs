@@ -5,6 +5,7 @@ for (const file of [
   "app.js",
   "style.css",
   "shared.js",
+  "chart.js",
   "award-directory.js",
   "_headers",
 ])

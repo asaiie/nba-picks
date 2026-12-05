@@ -161,3 +161,22 @@ export function validPrediction(category, value) {
   if (category === "champ") return value === "" || TEAMS.includes(value);
   return false;
 }
+// Running accuracy (correct / finished games) at the end of each day with a final.
+export function accuracyTimeline(users, games, picks) {
+  const finals = games.filter((g) => g.status === "final");
+  const days = [...new Set(finals.map((g) => g.day))].sort();
+  const pickOf = new Map(picks.map((p) => [`${p.user_id}:${p.game_id}`, p.team]));
+  const series = users.map((u) => {
+    let correct = 0, total = 0;
+    const pts = days.map((d) => {
+      for (const g of finals)
+        if (g.day === d) {
+          total++;
+          if (pickOf.get(`${u.id}:${g.id}`) === g.winner) correct++;
+        }
+      return [correct, total];
+    });
+    return { id: u.id, name: u.name, pts };
+  });
+  return { days, series };
+}
