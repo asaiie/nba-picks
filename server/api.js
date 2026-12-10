@@ -46,23 +46,40 @@ function equal(a, b) {
   return diff === 0;
 }
 // Polling reads every game and pick; D1 bills each row read. state_version
-// (bumped by triggers on every relevant write) lets a warm isolate reuse its
-// last snapshot for the cost of one row. Keyed by binding so separate
-// databases never share a snapshot.
+// (bumped by triggers on writes to games, predictions, outcomes, users and pick
+// deletes) lets a warm isolate reuse its last snapshot. Pick inserts and edits
+// instead raise picks.seq, so a poll after a pick reads only the changed picks
+// through the picks_seq index. Keyed by binding so separate databases never
+// share a snapshot.
 const snapshots = new WeakMap();
+const pickKey = (p) => p.user_id + ":" + p.game_id;
 async function snapshot(db) {
-  const version = (
-    await db.prepare("SELECT v FROM state_version WHERE id=1").first()
-  )?.v;
+  const head = await db
+    .prepare(
+      "SELECT v,(SELECT MAX(seq) FROM picks) AS seq FROM state_version WHERE id=1",
+    )
+    .first();
+  const version = head?.v,
+    seq = head?.seq ?? 0;
   const cached = snapshots.get(db);
-  if (version != null && cached?.version === version) return cached;
-  // Read after the version: a concurrent write leaves a newer version for the
-  // next request to notice, never stale data under a current version.
+  if (version != null && cached?.version === version) {
+    if (seq > cached.seq) {
+      const { results } = await db
+        .prepare("SELECT user_id,game_id,team,updated,seq FROM picks WHERE seq>?")
+        .bind(cached.seq)
+        .all();
+      for (const p of results) cached.picks.set(pickKey(p), p);
+      cached.seq = Math.max(cached.seq, seq, ...results.map((p) => p.seq));
+    }
+    return cached;
+  }
+  // Read after the version and seq: a concurrent write leaves a newer version
+  // or seq for the next request to notice, never stale data under a current one.
   const [users, games, picks, predictions, outcomes] = await Promise.all(
     [
       "SELECT id,name FROM users ORDER BY id",
       "SELECT * FROM games ORDER BY tipoff,id",
-      "SELECT user_id,game_id,team,updated FROM picks",
+      "SELECT user_id,game_id,team,updated,seq FROM picks",
       "SELECT * FROM predictions",
       "SELECT * FROM outcomes",
     ].map((sql) => db.prepare(sql).all()),
@@ -71,10 +88,11 @@ async function snapshot(db) {
     rows.map((p) => ({ ...p, value: JSON.parse(p.value) }));
   const data = {
     version,
+    seq,
     users: users.results,
     games: games.results,
     gameById: new Map(games.results.map((g) => [g.id, g])),
-    picks: picks.results,
+    picks: new Map(picks.results.map((p) => [pickKey(p), p])),
     predictions: parse(predictions.results),
     outcomes: parse(outcomes.results),
   };
@@ -207,7 +225,7 @@ export async function onRequest({ request, env }) {
       // Other players' picks stay hidden until tip-off (or a final result).
       // Hidden picks reveal only that a pick exists: no team, no timestamp.
       // Visibility depends on the current time, so it is applied per request.
-      const picks = data.picks.map((p) => {
+      const picks = Array.from(data.picks.values(), (p) => {
         const g = data.gameById.get(p.game_id);
         const shown =
           p.user_id === user?.id || g.tipoff <= now || g.status === "final";
@@ -232,9 +250,20 @@ export async function onRequest({ request, env }) {
     }
     if (request.method !== "POST") return json({ error: "Not found" }, 404);
     const body = await request.json();
+    // Caps how fast one account can churn picks and predictions: each change
+    // costs D1 writes, and prediction changes force every poller to re-read.
+    if (
+      (path === "pick" || path === "prediction") &&
+      env.WRITE_LIMITER &&
+      !(await env.WRITE_LIMITER.limit({ key: "user:" + user.id })).success
+    )
+      return json(
+        { error: "Too many changes. Wait a minute and try again." },
+        429,
+      );
     if (path === "pick") {
       const result = await query(
-        "INSERT INTO picks(user_id,game_id,team,updated) SELECT ?,id,?,? FROM games WHERE id=? AND status='scheduled' AND tipoff>? AND (home=? OR away=?) ON CONFLICT(user_id,game_id) DO UPDATE SET team=excluded.team,updated=excluded.updated",
+        "INSERT INTO picks(user_id,game_id,team,updated,seq) SELECT ?,id,?,?,(SELECT COALESCE(MAX(seq),0)+1 FROM picks) FROM games WHERE id=? AND status='scheduled' AND tipoff>? AND (home=? OR away=?) ON CONFLICT(user_id,game_id) DO UPDATE SET team=excluded.team,updated=excluded.updated,seq=excluded.seq",
         user.id,
         body.team,
         now,

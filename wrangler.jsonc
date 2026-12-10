@@ -9,6 +9,13 @@
     }
   ],
   "triggers": { "crons": ["*/30 * * * *"] },
+  "ratelimits": [
+    {
+      "name": "WRITE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "main": "worker.js",
   "assets": {
     "directory": "public",
