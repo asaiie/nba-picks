@@ -21,7 +21,7 @@ c.commit(); print(json.dumps({'results':rows,'meta':{'changes':changes}}))`, joi
     if (result.status) throw Error(result.stderr);
     return JSON.parse(result.stdout);
   };
-  for (const file of ['0001.sql', '0004_result_sync.sql'])
+  for (const file of ['0001.sql', '0004_result_sync.sql', '0008_state_version.sql'])
     run(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'), [], true);
   const statement = (sql, args = []) => ({ run: async () => run(sql, args), all: async () => run(sql, args), first: async () => run(sql, args).results[0] || null });
   return { run, prepare: (sql) => ({ ...statement(sql), bind: (...args) => statement(sql, args) }) };
@@ -75,4 +75,26 @@ test("other players' picks are hidden until tip-off, own picks always visible", 
   const guest = await state(DB);
   for (const p of guest) assert.equal(Boolean(p.hidden), !visible[p.game_id]);
   assert.ok(guest.filter((p) => p.hidden).every((p) => p.team === null && p.updated === null));
+});
+
+test('state snapshot is reused until a write bumps the version, and reveals at tip-off', async (t) => {
+  const DB = database(t), now = Date.now();
+  let reads = 0;
+  const counting = { ...DB, prepare: (sql) => { if (/FROM picks/.test(sql)) reads++; return DB.prepare(sql); } };
+  DB.run("INSERT INTO games(id,home,away,tipoff,day) VALUES('soon','BOS','NYK',?,'2026-11-14')", [now + 1500]);
+  DB.run("INSERT INTO picks VALUES(2,'soon','NYK',?)", [now]);
+
+  assert.equal((await state(counting)).length, 1);
+  assert.equal((await state(counting))[0].hidden, 1);
+  assert.equal(reads, 1, 'unchanged version reuses the snapshot');
+
+  DB.run("UPDATE picks SET team='BOS' WHERE game_id='soon'");
+  DB.run("INSERT INTO picks VALUES(1,'soon','BOS',?)", [now]);
+  assert.equal((await state(counting)).length, 2, 'writes invalidate the snapshot');
+  assert.equal(reads, 2);
+
+  await new Promise((r) => setTimeout(r, 1600));
+  const revealed = await state(counting);
+  assert.ok(revealed.every((p) => p.hidden === 0 && p.team === 'BOS'), 'tip-off reveals without a write');
+  assert.equal(reads, 2);
 });

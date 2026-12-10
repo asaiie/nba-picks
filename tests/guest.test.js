@@ -4,7 +4,8 @@ import { onRequest } from '../server/api.js';
 test('guests can read public league data without private account fields', async () => {
   const env = { DB: { prepare(sql) {
     assert.ok(!/password|sessions|attempts/.test(sql));
-    return { bind() { return { all: async () => ({ results: sql.startsWith('SELECT id,name FROM users') ? [{ id: 1, name: 'Amit' }] : [] }) }; } };
+    const statement = { all: async () => ({ results: sql.startsWith('SELECT id,name FROM users') ? [{ id: 1, name: 'Amit' }] : [] }), first: async () => null };
+    return { ...statement, bind: () => statement };
   } } };
   const response = await onRequest({ env, request: new Request('https://nba.amitsai.com/api/state') });
   assert.equal(response.status, 200);

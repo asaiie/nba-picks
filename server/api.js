@@ -45,6 +45,42 @@ function equal(a, b) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+// Polling reads every game and pick; D1 bills each row read. state_version
+// (bumped by triggers on every relevant write) lets a warm isolate reuse its
+// last snapshot for the cost of one row. Keyed by binding so separate
+// databases never share a snapshot.
+const snapshots = new WeakMap();
+async function snapshot(db) {
+  const version = (
+    await db.prepare("SELECT v FROM state_version WHERE id=1").first()
+  )?.v;
+  const cached = snapshots.get(db);
+  if (version != null && cached?.version === version) return cached;
+  // Read after the version: a concurrent write leaves a newer version for the
+  // next request to notice, never stale data under a current version.
+  const [users, games, picks, predictions, outcomes] = await Promise.all(
+    [
+      "SELECT id,name FROM users ORDER BY id",
+      "SELECT * FROM games ORDER BY tipoff,id",
+      "SELECT user_id,game_id,team,updated FROM picks",
+      "SELECT * FROM predictions",
+      "SELECT * FROM outcomes",
+    ].map((sql) => db.prepare(sql).all()),
+  );
+  const parse = (rows) =>
+    rows.map((p) => ({ ...p, value: JSON.parse(p.value) }));
+  const data = {
+    version,
+    users: users.results,
+    games: games.results,
+    gameById: new Map(games.results.map((g) => [g.id, g])),
+    picks: picks.results,
+    predictions: parse(predictions.results),
+    outcomes: parse(outcomes.results),
+  };
+  if (version != null) snapshots.set(db, data);
+  return data;
+}
 export async function onRequest({ request, env }) {
   const url = new URL(request.url),
     path = url.pathname.replace("/api/", ""),
@@ -167,33 +203,30 @@ export async function onRequest({ request, env }) {
       return response;
     }
     if (path === "state" && request.method === "GET") {
-      const [users, games, picks, predictions, outcomes] = await Promise.all([
-        query("SELECT id,name FROM users ORDER BY id").all(),
-        query("SELECT * FROM games ORDER BY tipoff,id").all(),
-        // Other players' picks stay hidden until tip-off (or a final result).
-        // Hidden picks reveal only that a pick exists: no team, no timestamp.
-        query(
-          "SELECT user_id,game_id,CASE WHEN shown THEN team END AS team,CASE WHEN shown THEN updated END AS updated,NOT shown AS hidden FROM (SELECT p.*,(p.user_id IS ? OR g.tipoff<=? OR g.status='final') AS shown FROM picks p JOIN games g ON g.id=p.game_id)",
-          user?.id ?? null,
-          now,
-        ).all(),
-        query("SELECT * FROM predictions").all(),
-        query("SELECT * FROM outcomes").all(),
-      ]);
+      const data = await snapshot(db);
+      // Other players' picks stay hidden until tip-off (or a final result).
+      // Hidden picks reveal only that a pick exists: no team, no timestamp.
+      // Visibility depends on the current time, so it is applied per request.
+      const picks = data.picks.map((p) => {
+        const g = data.gameById.get(p.game_id);
+        const shown =
+          p.user_id === user?.id || g.tipoff <= now || g.status === "final";
+        return {
+          user_id: p.user_id,
+          game_id: p.game_id,
+          team: shown ? p.team : null,
+          updated: shown ? p.updated : null,
+          hidden: shown ? 0 : 1,
+        };
+      });
       return json({
         user,
         ...(user?.admin ? { sync: await syncStatus(db) } : {}),
-        users: users.results,
-        games: games.results,
-        picks: picks.results,
-        predictions: predictions.results.map((p) => ({
-          ...p,
-          value: JSON.parse(p.value),
-        })),
-        outcomes: outcomes.results.map((p) => ({
-          ...p,
-          value: JSON.parse(p.value),
-        })),
+        users: data.users,
+        games: data.games,
+        picks,
+        predictions: data.predictions,
+        outcomes: data.outcomes,
         now,
       });
     }

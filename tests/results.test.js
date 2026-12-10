@@ -20,6 +20,7 @@ c.commit(); print(json.dumps({'results':rows,'meta':{'changes':changes}}))`,join
  };
  run(readFileSync(new URL('../migrations/0001.sql',import.meta.url),'utf8'),[],true);
  run(readFileSync(new URL('../migrations/0004_result_sync.sql',import.meta.url),'utf8'),[],true);
+ run(readFileSync(new URL('../migrations/0008_state_version.sql',import.meta.url),'utf8'),[],true);
  return { run, prepare(sql) { return { bind(...args) {return {run:async()=>run(sql,args),all:async()=>run(sql,args),first:async()=>run(sql,args).results[0]||null};}, first:async()=>run(sql).results[0]||null }; }, async batch(statements) {return Promise.all(statements.map(s=>s.run()));} };
 }
 test('strict final validation and unambiguous matching',()=>{
