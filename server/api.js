@@ -78,11 +78,16 @@ async function snapshot(db) {
   const [users, games, picks, predictions, outcomes] = await Promise.all(
     [
       "SELECT id,name FROM users ORDER BY id",
-      "SELECT * FROM games ORDER BY tipoff,id",
+      // No ORDER BY: without an index, D1 bills the sort as a second pass over
+      // every game. Sorted below instead.
+      "SELECT * FROM games",
       "SELECT user_id,game_id,team,updated,seq FROM picks",
       "SELECT * FROM predictions",
       "SELECT * FROM outcomes",
     ].map((sql) => db.prepare(sql).all()),
+  );
+  games.results.sort(
+    (a, b) => a.tipoff - b.tipoff || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
   const parse = (rows) =>
     rows.map((p) => ({ ...p, value: JSON.parse(p.value) }));
