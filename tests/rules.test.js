@@ -59,3 +59,14 @@ test("games marked counts=0 (Cup final) stay out of accuracy", () => {
   assert.equal(row.accuracy, 1);
   assert.equal(row.total, 1);
 });
+test("seed score: 3 exact, 2 one off, 1 two off, 0 otherwise", async () => {
+  const { seedOff, seedScore } = await import("../shared.js");
+  const current = ["PHI", "BOS", "MIA", "DET", "ATL", "NYK", "ORL", "TOR", "CLE", "CHI", "WAS"].map((team) => ({ team }));
+  assert.equal(seedOff("BOS", 0, current), 1);
+  assert.equal(seedOff("WAS", 9, current), 1);
+  assert.equal(seedOff("MIL", 0, current), null);
+  assert.equal(seedOff("", 0, current), null);
+  // PHI exact (3), MIA at 2nd is 1 off (2), BOS at 3rd is 1 off (2), NYK at 4th is 2 off (1), ATL at 5th exact (3), CHI at 6th is 4 off (0).
+  assert.equal(seedScore(["PHI", "MIA", "BOS", "NYK", "ATL", "CHI", "", "", "", ""], current), 11);
+  assert.equal(seedScore(undefined, current), 0);
+});

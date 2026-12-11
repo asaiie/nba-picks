@@ -16,6 +16,9 @@ import {
   standings,
   accuracyTimeline,
   counted,
+  seedOff,
+  seedPoints,
+  seedScore,
 } from "./shared.js";
 import { accuracyChart } from "./chart.js";
 const $ = (s) => document.querySelector(s),
@@ -503,26 +506,33 @@ function drawFavorites(focus) {
   );
   if (focus) el.querySelector(`[data-fav="${focus}"]`)?.focus();
 }
+// One conference on the Season page. Picks are shaded by how far the picked team sits
+// from that seed in today's standings (ESPN, server/standings.js), and scored by it.
+function seedTable(key, title, teams) {
+  const current = state.standings?.find((c) => c.conference === key)?.teams || [];
+  const rows = Array.from({ length: 10 }, (_, i) => {
+    const now = current[i],
+      actual = state.outcomes.find((o) => o.category === key)?.value?.[i];
+    const shade = (u) => {
+      const off = seedOff(pred(u.id, key)?.value?.[i], i, current);
+      return seedPoints(off) ? `seed-off-${off}` : "";
+    };
+    return `<tr><td><div class="seed-wrap"><span class="numbers seed-num">${String(i + 1).padStart(2, "0")}</span>${now ? `<span class="seed-now" title="Current ${i + 1} seed">${logo(now.team)}<span class="seed-team">${now.team}</span><span class="seed-rec">${now.wins}-${now.losses}</span></span>` : ""}</div>${actual ? `<span class="outcome">Actual: ${actual}</span>` : ""}</td>${state.users.map((u) => predCell(u, key, teams, i, shade(u))).join("")}</tr>`;
+  }).join("");
+  const score = current.length
+    ? `<tfoot><tr class="seed-score"><td>Score</td>${state.users.map((u) => `<td>${seedScore(pred(u.id, key)?.value, current)}</td>`).join("")}</tr></tfoot>`
+    : "";
+  return `<section class="panel"><div class="paneltop"><h2>${title}</h2></div><table class="prediction-table standings-table seed-table">${predHead("Seed")}<tbody>${rows}</tbody>${score}</table></section>`;
+}
 function season() {
   $("#content").innerHTML =
-    `<div class="intro"><h1>Standings & titles</h1>${deadlineCaption()}${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Picks vs. today's standings:${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div>` : ""}</div>${[
+    `<div class="intro"><h1>Standings & titles</h1>${deadlineCaption()}${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Key${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div><p class="seed-formula">Score: 3 pts for an exact seed, 2 pts for 1 seed off, 1 pt for 2 seeds off</p>` : ""}</div>${[
       ["east", "Eastern Conference", EAST],
       ["west", "Western Conference", WEST],
     ]
       .map(
         ([key, title, teams]) =>
-          `<section class="panel"><div class="paneltop"><h2>${title}</h2></div><table class="prediction-table standings-table seed-table">${predHead("Seed")}<tbody>${Array.from({ length: 10 }, (_, i) => {
-            // Current standings from ESPN (server/standings.js). Picks are shaded green by how far
-            // the picked team sits from this seed today: darkest when exact, lighter at 1 and 2 off.
-            const current = state.standings?.find((c) => c.conference === key)?.teams || [],
-              now = current[i];
-            const shade = (u) => {
-              const at = current.findIndex((t) => t.team === pred(u.id, key)?.value?.[i]);
-              const off = at < 0 ? -1 : Math.abs(at - i);
-              return off >= 0 && off <= 2 ? `seed-off-${off}` : "";
-            };
-            return `<tr><td><div class="seed-wrap"><span class="numbers seed-num">${String(i + 1).padStart(2, "0")}</span>${now ? `<span class="seed-now" title="Current ${i + 1} seed">${logo(now.team)}<span class="seed-team">${now.team}</span><span class="seed-rec">${now.wins}-${now.losses}</span></span>` : ""}</div>${state.outcomes.find((o) => o.category === key)?.value?.[i] ? `<span class="outcome">Actual: ${state.outcomes.find((o) => o.category === key).value[i]}</span>` : ""}</td>${state.users.map((u) => predCell(u, key, teams, i, shade(u))).join("")}</tr>`;
-          }).join("")}</tbody></table></section>`,
+          seedTable(key, title, teams),
       )
       .join(
         "",

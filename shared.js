@@ -184,3 +184,16 @@ export function accuracyTimeline(users, games, picks) {
   });
   return { days, series };
 }
+// Season page: how many seeds a pick at seed index i is from where that team stands
+// today (current = conference teams in seed order), or null if it is not listed.
+export function seedOff(pick, i, current) {
+  const at = current.findIndex((t) => t.team === pick);
+  return pick && at >= 0 ? Math.abs(at - i) : null;
+}
+// 3 points for the exact seed, 2 for 1 off, 1 for 2 off.
+export function seedPoints(off) {
+  return off === null || off > 2 ? 0 : 3 - off;
+}
+export function seedScore(picks, current) {
+  return (picks || []).reduce((sum, pick, i) => sum + seedPoints(seedOff(pick, i, current)), 0);
+}

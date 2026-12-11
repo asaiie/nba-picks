@@ -959,6 +959,7 @@ th.mine {
 }
 .seed-key {
   display: flex;
+  font-weight: 500;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 18px;
@@ -1007,4 +1008,19 @@ th.mine {
     flex-basis: 100%;
     font-size: 10px;
   }
+}
+.seed-formula {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.seed-score td {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 15px;
+  font-weight: 600;
+  border-top: 2px solid var(--ink);
+}
+.seed-score td:first-child {
+  font-family: inherit;
+  font-size: 13px;
 }
