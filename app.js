@@ -468,8 +468,45 @@ function bracket() {
 }
 function awards() {
   $("#content").innerHTML =
-    `<div class="intro"><h1>Awards</h1>${deadlineCaption()}</div><section class="panel"><table class="prediction-table awards-table">${predHead("Award")}<tbody>${AWARDS.map((a) => `<tr><td><strong>${a}</strong>${state.outcomes.find((o) => o.category === a)?.value ? `<span class="outcome">Winner: ${esc(state.outcomes.find((o) => o.category === a).value)}</span>` : ""}</td>${state.users.map((u) => predCell(u, a)).join("")}</tr>`).join("")}</tbody></table></section>`;
+    `<div class="intro"><h1>Awards</h1>${deadlineCaption()}</div><section class="panel"><table class="prediction-table awards-table">${predHead("Award")}<tbody>${AWARDS.map((a) => `<tr><td><strong>${a}</strong>${state.outcomes.find((o) => o.category === a)?.value ? `<span class="outcome">Winner: ${esc(state.outcomes.find((o) => o.category === a).value)}</span>` : ""}</td>${state.users.map((u) => predCell(u, a)).join("")}</tr>`).join("")}</tbody></table></section>${state.favorites?.length ? `<section class="panel favorites" id="favorites"></section>` : ""}`;
   wirePredictions();
+  drawFavorites();
+}
+// Award favorites from Kalshi (server/favorites.js), one award at a time.
+let favAward = "MVP";
+function drawFavorites(focus) {
+  const el = $("#favorites");
+  if (!el) return;
+  const shown = AWARDS.filter((a) => state.favorites.some((f) => f.category === a));
+  if (!shown.includes(favAward)) favAward = shown[0];
+  const odds = state.favorites.find((f) => f.category === favAward);
+  const pickers = (name) =>
+    state.users.filter((u) => {
+      const v = pred(u.id, favAward)?.value;
+      return v && normalizeName(v) === normalizeName(name);
+    });
+  const listed = new Set(odds.candidates.flatMap((c) => pickers(c.name).map((u) => u.id)));
+  const others = state.users
+    .filter((u) => !listed.has(u.id) && pred(u.id, favAward)?.value)
+    .map((u) => `${esc(u.name)} (${esc(pred(u.id, favAward).value)})`);
+  const pct = (p) => (p < 0.01 ? "<1" : Math.round(p * 100)) + "%";
+  const updated = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(odds.updated);
+  el.innerHTML = `<div class="paneltop"><h2>Current favorites</h2><span class="subtext">Kalshi odds · ${updated}</span></div><div class="award-tabs" role="group" aria-label="Award">${shown.map((a) => `<button data-fav="${a}" aria-pressed="${a === favAward}" class="${a === favAward ? "selected" : ""}">${a}</button>`).join("")}</div><ol class="fav-list">${odds.candidates
+    .map((c) => {
+      const who = pickers(c.name);
+      return `<li class="${who.some((u) => u.id === state.user?.id) ? "mine" : ""}"><span class="fav-name">${esc(c.name)}${who.length ? `<span class="fav-pickers">Picked by ${who.map((u) => esc(u.name)).join(", ")}</span>` : ""}</span><span class="fav-bar" aria-hidden="true"><span data-prob="${c.prob}"></span></span><span class="fav-pct">${pct(c.prob)}</span></li>`;
+    })
+    .join("")}</ol>${others.length ? `<p class="subtext">Outside the top ${odds.candidates.length}: ${others.join(", ")}</p>` : ""}`;
+  // Inline style attributes are blocked by the CSP; setting style from script is not.
+  el.querySelectorAll("[data-prob]").forEach((b) => (b.style.width = Math.min(100, b.dataset.prob * 100) + "%"));
+  el.querySelectorAll("[data-fav]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        favAward = b.dataset.fav;
+        drawFavorites(favAward);
+      }),
+  );
+  if (focus) el.querySelector(`[data-fav="${focus}"]`)?.focus();
 }
 function season() {
   $("#content").innerHTML =

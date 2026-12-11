@@ -21,7 +21,7 @@ c.commit(); print(json.dumps({'results':rows,'meta':{'changes':changes}}))`, joi
     if (result.status) throw Error(result.stderr);
     return JSON.parse(result.stdout);
   };
-  for (const file of ['0001.sql', '0004_result_sync.sql', '0008_state_version.sql', '0009_pick_sequence.sql'])
+  for (const file of ['0001.sql', '0004_result_sync.sql', '0008_state_version.sql', '0009_pick_sequence.sql', '0010_cup_final.sql', '0011_award_odds.sql'])
     run(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'), [], true);
   const statement = (sql, args = []) => ({ run: async () => run(sql, args), all: async () => run(sql, args), first: async () => run(sql, args).results[0] || null });
   return { run, prepare: (sql) => ({ ...statement(sql), bind: (...args) => statement(sql, args) }) };

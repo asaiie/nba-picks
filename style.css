@@ -842,3 +842,84 @@ th.mine {
 .acc-tip .acc-rec { font-family: "IBM Plex Mono", monospace; text-align: right; }
 .acc-end.acc-me { font-weight: 600; }
 .acc-tip .acc-me span { color: var(--ink); font-weight: 600; }
+/* Award favorites (Awards page) */
+.favorites .paneltop .subtext {
+  margin: 0;
+}
+.award-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.award-tabs button {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  padding: 5px 10px;
+  min-height: 36px;
+}
+.award-tabs button.selected {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.fav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: fav;
+}
+.fav-list li {
+  counter-increment: fav;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1.4fr) minmax(60px, 2fr) 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fav-list li::before {
+  content: counter(fav);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--muted);
+  padding-left: 4px;
+}
+.fav-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.fav-pickers {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--accent);
+  margin-top: 3px;
+}
+.fav-bar {
+  height: 8px;
+  background: var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.fav-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+}
+.fav-pct {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  text-align: right;
+  padding-right: 4px;
+}
+@media (max-width: 650px) {
+  .fav-list li {
+    grid-template-columns: 18px minmax(0, 1fr) 40px;
+  }
+  .fav-bar {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+}

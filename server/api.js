@@ -75,7 +75,7 @@ async function snapshot(db) {
   }
   // Read after the version and seq: a concurrent write leaves a newer version
   // or seq for the next request to notice, never stale data under a current one.
-  const [users, games, picks, predictions, outcomes] = await Promise.all(
+  const [users, games, picks, predictions, outcomes, odds] = await Promise.all(
     [
       "SELECT id,name FROM users ORDER BY id",
       // No ORDER BY: without an index, D1 bills the sort as a second pass over
@@ -84,6 +84,7 @@ async function snapshot(db) {
       "SELECT user_id,game_id,team,updated,seq FROM picks",
       "SELECT * FROM predictions",
       "SELECT * FROM outcomes",
+      "SELECT * FROM award_odds",
     ].map((sql) => db.prepare(sql).all()),
   );
   games.results.sort(
@@ -100,6 +101,7 @@ async function snapshot(db) {
     picks: new Map(picks.results.map((p) => [pickKey(p), p])),
     predictions: parse(predictions.results),
     outcomes: parse(outcomes.results),
+    favorites: odds.results.map((o) => ({ ...o, candidates: JSON.parse(o.candidates) })),
   };
   if (version != null) snapshots.set(db, data);
   return data;
@@ -250,6 +252,7 @@ export async function onRequest({ request, env }) {
         picks,
         predictions: data.predictions,
         outcomes: data.outcomes,
+        favorites: data.favorites,
         now,
       });
     }
