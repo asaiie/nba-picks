@@ -9,7 +9,7 @@ const conf = (abbr) => fixture.children.find((c) => c.abbreviation === abbr);
 test("parses seeds 1-10 with ESPN codes mapped to ours", () => {
   const east = parseConference(conf("East"), EAST),
     west = parseConference(conf("West"), WEST);
-  assert.equal(east.length, 10);
+  assert.equal(east.length, 15);
   assert.deepEqual(east[0], { team: "PHI", wins: 18, losses: 7 });
   assert.equal(east[5].team, "NYK");
   assert.deepEqual(west[0], { team: "SAS", wins: 20, losses: 5 });

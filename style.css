@@ -941,11 +941,18 @@ th.mine {
   color: var(--muted);
   font-size: 11px;
 }
-.seed-table td.seed-hit {
-  background: #dfeadf;
+.seed-table td.seed-off-0 {
+  background: #c5dec9;
 }
-.seed-table td.seed-hit .team-value {
+.seed-table td.seed-off-1 {
+  background: #d9e8da;
+}
+.seed-table td.seed-off-2 {
+  background: #e7eee3;
+}
+.seed-table td.seed-off-0 .team-value {
   color: var(--green);
+  font-weight: 600;
 }
 @media (max-width: 650px) {
   .seed-table th:first-child,

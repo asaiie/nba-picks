@@ -5,8 +5,8 @@ import { EAST, WEST } from "../shared.js";
 import { teamCode } from "./results.js";
 const FEED = "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2027&seasontype=2";
 const REFRESH = 24 * 3600000;
-const SEEDS = 10;
-// One conference from the feed, in seed order. Throws unless it is complete and consistent.
+// One conference from the feed, all 15 teams in seed order (the page shows 10; the rest
+// let a pick be measured as 1-2 seeds off). Throws unless it is complete and consistent.
 export function parseConference(child, teams) {
   const rows = (child?.standings?.entries || []).map((e) => {
     const stat = (name) => Number(e.stats?.find((s) => s.name === name)?.value);
@@ -19,7 +19,7 @@ export function parseConference(child, teams) {
     if (r.seed !== i + 1) throw Error(`bad seeds near ${r.team}`);
     if (![r.wins, r.losses].every((n) => Number.isInteger(n) && n >= 0)) throw Error(`bad record for ${r.team}`);
   });
-  return rows.slice(0, SEEDS).map(({ team, wins, losses }) => ({ team, wins, losses }));
+  return rows.map(({ team, wins, losses }) => ({ team, wins, losses }));
 }
 export async function refreshStandings(env, { fetcher = fetch, now = Date.now(), force = false } = {}) {
   const db = env.DB;
