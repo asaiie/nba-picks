@@ -47,3 +47,15 @@ test("Eastern dates correctly handle UTC rollover and daylight savings", () => {
   assert.equal(easternDay(Date.parse("2026-10-21T02:00:00Z")), "2026-10-20");
   assert.equal(easternDay(Date.parse("2027-01-21T04:30:00Z")), "2027-01-20");
 });
+test("games marked counts=0 (Cup final) stay out of accuracy", () => {
+  const games = [
+    { id: "a", status: "final", winner: "BOS" },
+    { id: "cup", status: "final", winner: "SAS", counts: 0 },
+  ];
+  const [row] = standings([{ id: 1 }], games, [
+    { user_id: 1, game_id: "a", team: "BOS" },
+    { user_id: 1, game_id: "cup", team: "BOS" },
+  ]);
+  assert.equal(row.accuracy, 1);
+  assert.equal(row.total, 1);
+});

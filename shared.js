@@ -123,8 +123,12 @@ export function easternDay(ms = Date.now()) {
 export function canPick(game, now = Date.now()) {
   return game.status === "scheduled" && game.tipoff > now;
 }
+// Games with counts === 0 (e.g. the NBA Cup final) are pickable but left out of accuracy.
+export function counted(g) {
+  return g.status === "final" && g.counts !== 0;
+}
 export function standings(users, games, picks) {
-  const finals = games.filter((g) => g.status === "final");
+  const finals = games.filter(counted);
   return users
     .map((u) => {
       let correct = 0,
@@ -163,7 +167,7 @@ export function validPrediction(category, value) {
 }
 // Running accuracy (correct / finished games) at the end of each day with a final.
 export function accuracyTimeline(users, games, picks) {
-  const finals = games.filter((g) => g.status === "final");
+  const finals = games.filter(counted);
   const days = [...new Set(finals.map((g) => g.day))].sort();
   const pickOf = new Map(picks.map((p) => [`${p.user_id}:${p.game_id}`, p.team]));
   const series = users.map((u) => {

@@ -15,6 +15,7 @@ import {
   canPick,
   standings,
   accuracyTimeline,
+  counted,
 } from "./shared.js";
 import { accuracyChart } from "./chart.js";
 const $ = (s) => document.querySelector(s),
@@ -220,7 +221,7 @@ function games() {
         ? `<table class="games-table">${predHead("Matchup")}<tbody>${list
             .map(
               (g) =>
-                `<tr><td><div class="matchup"><div class="teamline">${logo(g.away)}${g.away}</div><span class="at">at</span><div class="teamline">${logo(g.home)}${g.home}</div></div><div class="gametime">${g.status === "final" ? `Final · ${g.winner} won` : g.status !== "scheduled" ? esc(g.status) : `${clock(g.tipoff)} ET${canPick(g, now) ? "" : " · Locked"}`}</div></td>${state.users
+                `<tr><td><div class="matchup"><div class="teamline">${logo(g.away)}${g.away}</div><span class="at">at</span><div class="teamline">${logo(g.home)}${g.home}</div></div><div class="gametime">${g.counts === 0 ? `<span class="muted">NBA Cup final · Doesn’t count</span><br>` : ""}${g.status === "final" ? `Final · ${g.winner} won` : g.status !== "scheduled" ? esc(g.status) : `${clock(g.tipoff)} ET${canPick(g, now) ? "" : " · Locked"}`}</div></td>${state.users
                   .map((u) => {
                     const p = state.picks.find(
                       (p) => p.user_id === u.id && p.game_id === g.id,
@@ -287,7 +288,7 @@ async function mutate(path, data, message = "Saved") {
 }
 function accuracy() {
   const rows = standings(state.users, state.games, state.picks);
-  const finalized = state.games.filter((g) => g.status === "final").length;
+  const finalized = state.games.filter(counted).length;
   $("#content").innerHTML =
     `<div class="heading"><div><h1>Accuracy</h1></div></div><div class="meta left">${finalized} / 1230 games finalized</div><section class="panel"><table class="accuracy-table"><thead><tr><th>Player</th><th>Accuracy</th><th>Correct</th></tr></thead><tbody>${rows.map((u) => `<tr class="${u.id === state.user?.id ? "mine" : ""}"><td>${u.name}</td><td><span class="stat">${u.accuracy === null ? "—" : (u.accuracy * 100).toFixed(1) + "%"}</span></td><td class="record">${u.correct}<span class="muted"> / ${u.total}</span></td></tr>`).join("")}</tbody></table></section>${finalized ? `<section class="panel" id="accuracy-chart"></section>` : ""}`;
   drawAccuracyChart();
