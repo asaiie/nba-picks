@@ -926,7 +926,14 @@ th.mine {
   align-items: center;
   gap: 12px;
 }
+.seed-num {
+  flex: none;
+  white-space: nowrap;
+}
 .seed-now {
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -986,7 +993,7 @@ th.mine {
 @media (max-width: 650px) {
   .seed-table th:first-child,
   .seed-table td:first-child {
-    width: 23%;
+    width: 28%;
   }
   .seed-wrap {
     align-items: flex-start;
