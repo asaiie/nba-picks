@@ -485,18 +485,13 @@ function drawFavorites(focus) {
       const v = pred(u.id, favAward)?.value;
       return v && normalizeName(v) === normalizeName(name);
     });
-  const listed = new Set(odds.candidates.flatMap((c) => pickers(c.name).map((u) => u.id)));
-  const others = state.users
-    .filter((u) => !listed.has(u.id) && pred(u.id, favAward)?.value)
-    .map((u) => `${esc(u.name)} (${esc(pred(u.id, favAward).value)})`);
   const pct = (p) => (p < 0.01 ? "<1" : Math.round(p * 100)) + "%";
-  const updated = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(odds.updated);
-  el.innerHTML = `<div class="paneltop"><h2>Current favorites</h2><span class="subtext">Kalshi odds · ${updated}</span></div><div class="award-tabs" role="group" aria-label="Award">${shown.map((a) => `<button data-fav="${a}" aria-pressed="${a === favAward}" class="${a === favAward ? "selected" : ""}">${a}</button>`).join("")}</div><ol class="fav-list">${odds.candidates
+  el.innerHTML = `<div class="paneltop"><h2>Kalshi favorites</h2></div><div class="award-tabs" role="group" aria-label="Award">${shown.map((a) => `<button data-fav="${a}" aria-pressed="${a === favAward}" class="${a === favAward ? "selected" : ""}">${a}</button>`).join("")}</div><ol class="fav-list">${odds.candidates
     .map((c) => {
       const who = pickers(c.name);
-      return `<li class="${who.some((u) => u.id === state.user?.id) ? "mine" : ""}"><span class="fav-name">${esc(c.name)}${who.length ? `<span class="fav-pickers">Picked by ${who.map((u) => esc(u.name)).join(", ")}</span>` : ""}</span><span class="fav-bar" aria-hidden="true"><span data-prob="${c.prob}"></span></span><span class="fav-pct">${pct(c.prob)}</span></li>`;
+      return `<li class="${who.some((u) => u.id === state.user?.id) ? "mine" : ""}"><span class="fav-name">${esc(c.name)}${who.length ? `<span class="fav-pickers">(${who.map((u) => esc(u.name)).join(", ")})</span>` : ""}</span><span class="fav-bar" aria-hidden="true"><span data-prob="${c.prob}"></span></span><span class="fav-pct">${pct(c.prob)}</span></li>`;
     })
-    .join("")}</ol>${others.length ? `<p class="subtext">Outside the top ${odds.candidates.length}: ${others.join(", ")}</p>` : ""}`;
+    .join("")}</ol>`;
   // Inline style attributes are blocked by the CSP; setting style from script is not.
   el.querySelectorAll("[data-prob]").forEach((b) => (b.style.width = Math.min(100, b.dataset.prob * 100) + "%"));
   el.querySelectorAll("[data-fav]").forEach(

@@ -843,9 +843,6 @@ th.mine {
 .acc-end.acc-me { font-weight: 600; }
 .acc-tip .acc-me span { color: var(--ink); font-weight: 600; }
 /* Award favorites (Awards page) */
-.favorites .paneltop .subtext {
-  margin: 0;
-}
 .award-tabs {
   display: flex;
   flex-wrap: wrap;
