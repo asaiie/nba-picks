@@ -486,7 +486,7 @@ function drawFavorites(focus) {
       return v && normalizeName(v) === normalizeName(name);
     });
   const pct = (p) => (p < 0.01 ? "<1" : Math.round(p * 100)) + "%";
-  el.innerHTML = `<div class="paneltop"><h2>Kalshi favorites</h2></div><div class="award-tabs" role="group" aria-label="Award">${shown.map((a) => `<button data-fav="${a}" aria-pressed="${a === favAward}" class="${a === favAward ? "selected" : ""}">${a}</button>`).join("")}</div><ol class="fav-list">${odds.candidates
+  el.innerHTML = `<div class="paneltop"><h2>Favorites</h2></div><div class="award-tabs" role="group" aria-label="Award">${shown.map((a) => `<button data-fav="${a}" aria-pressed="${a === favAward}" class="${a === favAward ? "selected" : ""}">${a}</button>`).join("")}</div><ol class="fav-list">${odds.candidates
     .map((c) => {
       const who = pickers(c.name);
       return `<li class="${who.some((u) => u.id === state.user?.id) ? "mine" : ""}"><span class="fav-name">${esc(c.name)}${who.length ? `<span class="fav-pickers">(${who.map((u) => esc(u.name)).join(", ")})</span>` : ""}</span><span class="fav-bar" aria-hidden="true"><span data-prob="${c.prob}"></span></span><span class="fav-pct">${pct(c.prob)}</span></li>`;
