@@ -1,13 +1,14 @@
 import { TEAMS, easternDay } from '../shared.js';
 const DAY = 86400000;
 const alias = { NY: 'NYK', GS: 'GSW', SA: 'SAS', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS', PHO: 'PHX' };
+export const teamCode = (abbreviation) => alias[abbreviation] || abbreviation;
 export function parseEvent(e) {
   if (e.season?.type !== 2 || e.season?.year !== 2027) return null;
   const c = e.competitions?.[0];
   if (!c || c.competitors?.length !== 2) throw Error('Invalid competitors');
   const home = c.competitors.find(t => t.homeAway === 'home');
   const away = c.competitors.find(t => t.homeAway === 'away');
-  const code = t => alias[t?.team?.abbreviation] || t?.team?.abbreviation;
+  const code = t => teamCode(t?.team?.abbreviation);
   const h = code(home), a = code(away);
   if (!TEAMS.includes(h) || !TEAMS.includes(a) || h === a || !e.id || !Number.isFinite(Date.parse(e.date))) throw Error('Invalid matchup');
   const status = c.status?.type || e.status?.type;

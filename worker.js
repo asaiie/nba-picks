@@ -1,10 +1,12 @@
 import { runSync } from './server/results.js';
 import { refreshFavorites } from './server/favorites.js';
+import { refreshStandings } from './server/standings.js';
 import { onRequest } from './server/api.js';
 export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(runSync(env));
     ctx.waitUntil(refreshFavorites(env));
+    ctx.waitUntil(refreshStandings(env));
   },
   async fetch(request, env) {
     const url = new URL(request.url);

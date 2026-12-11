@@ -308,7 +308,7 @@ function pred(user, category) {
     (p) => p.user_id === user && p.category === category,
   );
 }
-function predCell(u, category, teams, index) {
+function predCell(u, category, teams, index, hit) {
   const p = pred(u.id, category),
     value = index === undefined ? p?.value : p?.value?.[index];
   const outcome = state.outcomes.find((o) => o.category === category),
@@ -332,7 +332,7 @@ function predCell(u, category, teams, index) {
       content = `<button class="award-choice ${value ? "" : "empty-choice"}" data-award="${category}" aria-label="Choose ${category}: ${esc(value || "no selection")}" aria-haspopup="dialog" aria-expanded="false"${updated}><span>${esc(value || "Select")}</span><span class="chevron" aria-hidden="true">⌄</span></button>`;
   } else
     content = `<span class="${teams ? "team-value" : "person-value"} ${actual && value ? (match ? "good" : "bad") : ""}"${updated}>${teams && value ? logo(value) : ""}<span>${esc(value || "—")}${actual && value ? (match ? " ✓" : " ×") : ""}</span></span>`;
-  return `<td class="${u.id === state.user?.id ? "mine" : ""}">${content}</td>`;
+  return `<td class="${u.id === state.user?.id ? "mine" : ""}${hit ? " seed-hit" : ""}">${content}</td>`;
 }
 function predHead(label) {
   return `<thead><tr><th>${label}</th>${state.users.map((u) => `<th class="${u.id === state.user?.id ? "mine" : ""}">${u.name}${u.id === state.user?.id ? '<span class="you">YOU</span>' : ""}</th>`).join("")}</tr></thead>`;
@@ -511,7 +511,11 @@ function season() {
     ]
       .map(
         ([key, title, teams]) =>
-          `<section class="panel"><div class="paneltop"><h2>${title}</h2></div><table class="prediction-table standings-table">${predHead("Seed")}<tbody>${Array.from({ length: 10 }, (_, i) => `<tr><td class="numbers">${String(i + 1).padStart(2, "0")}${state.outcomes.find((o) => o.category === key)?.value?.[i] ? `<span class="outcome">Actual: ${state.outcomes.find((o) => o.category === key).value[i]}</span>` : ""}</td>${state.users.map((u) => predCell(u, key, teams, i)).join("")}</tr>`).join("")}</tbody></table></section>`,
+          `<section class="panel"><div class="paneltop"><h2>${title}</h2></div><table class="prediction-table standings-table seed-table">${predHead("Seed")}<tbody>${Array.from({ length: 10 }, (_, i) => {
+            // Current standings from ESPN (server/standings.js); a pick matching today's seed is shaded green.
+            const now = state.standings?.find((c) => c.conference === key)?.teams[i];
+            return `<tr><td><div class="seed-wrap"><span class="numbers seed-num">${String(i + 1).padStart(2, "0")}</span>${now ? `<span class="seed-now" title="Current ${i + 1} seed">${logo(now.team)}<span class="seed-team">${now.team}</span><span class="seed-rec">${now.wins}-${now.losses}</span></span>` : ""}</div>${state.outcomes.find((o) => o.category === key)?.value?.[i] ? `<span class="outcome">Actual: ${state.outcomes.find((o) => o.category === key).value[i]}</span>` : ""}</td>${state.users.map((u) => predCell(u, key, teams, i, now && pred(u.id, key)?.value?.[i] === now.team)).join("")}</tr>`;
+          }).join("")}</tbody></table></section>`,
       )
       .join(
         "",
