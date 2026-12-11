@@ -463,15 +463,12 @@ function wirePredictions() {
       }),
   );
 }
-function deadlineCaption() {
-  return `<p class="subtext">${seasonPredictionsLocked(Date.now() + offset) ? "Locked · Oct 21, 2026 at 7:00 PM ET" : "Picks lock Oct 21, 2026 at 7:00 PM ET"}</p>`;
-}
 function bracket() {
   $("#content").innerHTML = `<div class="intro"><h1>Bracket</h1></div><section class="bracket-locked"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg><h2>Locked</h2><p>Will open once the regular season is completed.</p></section>`;
 }
 function awards() {
   $("#content").innerHTML =
-    `<div class="intro"><h1>Awards</h1>${deadlineCaption()}</div><section class="panel"><table class="prediction-table awards-table">${predHead("Award")}<tbody>${AWARDS.map((a) => `<tr><td><strong>${a}</strong>${state.outcomes.find((o) => o.category === a)?.value ? `<span class="outcome">Winner: ${esc(state.outcomes.find((o) => o.category === a).value)}</span>` : ""}</td>${state.users.map((u) => predCell(u, a)).join("")}</tr>`).join("")}</tbody></table></section>${state.favorites?.length ? `<section class="panel favorites" id="favorites"></section>` : ""}`;
+    `<div class="intro"><h1>Awards</h1></div><section class="panel"><table class="prediction-table awards-table">${predHead("Award")}<tbody>${AWARDS.map((a) => `<tr><td><strong>${a}</strong>${state.outcomes.find((o) => o.category === a)?.value ? `<span class="outcome">Winner: ${esc(state.outcomes.find((o) => o.category === a).value)}</span>` : ""}</td>${state.users.map((u) => predCell(u, a)).join("")}</tr>`).join("")}</tbody></table></section>${state.favorites?.length ? `<section class="panel favorites" id="favorites"></section>` : ""}`;
   wirePredictions();
   drawFavorites();
 }
@@ -526,7 +523,7 @@ function seedTable(key, title, teams) {
 }
 function season() {
   $("#content").innerHTML =
-    `<div class="intro"><h1>Standings & titles</h1>${deadlineCaption()}${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Key${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div><p class="seed-formula">Score: 3 pts for an exact seed, 2 pts for 1 seed off, 1 pt for 2 seeds off</p>` : ""}</div>${[
+    `<div class="intro"><h1>Standings & titles</h1>${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Key${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div><p class="seed-formula">Score: 3 pts for an exact seed, 2 pts for 1 seed off, 1 pt for 2 seeds off</p>` : ""}</div>${[
       ["east", "Eastern Conference", EAST],
       ["west", "Western Conference", WEST],
     ]
