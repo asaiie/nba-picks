@@ -523,7 +523,7 @@ function seedTable(key, title, teams) {
 }
 function season() {
   $("#content").innerHTML =
-    `<div class="intro"><h1>Standings & titles</h1>${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Key${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div><p class="seed-formula">Score: 3 pts for an exact seed, 2 pts for 1 seed off, 1 pt for 2 seeds off</p>` : ""}</div>${[
+    `<div class="intro season-intro"><h1>Standings & titles</h1>${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Key${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div><p class="seed-formula">Score: 3 pts for an exact seed, 2 pts for 1 seed off, 1 pt for 2 seeds off</p>` : ""}</div>${[
       ["east", "Eastern Conference", EAST],
       ["west", "Western Conference", WEST],
     ]

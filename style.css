@@ -1031,3 +1031,10 @@ th.mine {
   font-family: inherit;
   font-size: 13px;
 }
+/* Season tab: pull the East table up toward the key and score line. */
+.intro.season-intro {
+  margin-bottom: 0;
+}
+.season-intro + .panel .paneltop {
+  margin-top: 22px;
+}
