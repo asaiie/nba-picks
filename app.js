@@ -221,7 +221,7 @@ function games() {
         ? `<table class="games-table">${predHead("Matchup")}<tbody>${list
             .map(
               (g) =>
-                `<tr><td><div class="matchup"><div class="teamline">${logo(g.away)}${g.away}</div><span class="at">at</span><div class="teamline">${logo(g.home)}${g.home}</div></div><div class="gametime">${g.counts === 0 ? `<span class="muted">NBA Cup final · Doesn’t count</span><br>` : ""}${g.status === "final" ? `Final · ${g.winner} won` : g.status !== "scheduled" ? esc(g.status) : `${clock(g.tipoff)} ET${canPick(g, now) ? "" : " · Locked"}`}</div></td>${state.users
+                `<tr><td><div class="matchup"><div class="teamline">${logo(g.away)}${g.away}</div><span class="at">at</span><div class="teamline">${logo(g.home)}${g.home}</div></div><div class="gametime">${g.status === "final" ? `Final · ${g.winner} won` : g.status !== "scheduled" ? esc(g.status) : `${clock(g.tipoff)} ET${canPick(g, now) ? "" : " · Locked"}`}</div></td>${state.users
                   .map((u) => {
                     const p = state.picks.find(
                       (p) => p.user_id === u.id && p.game_id === g.id,
