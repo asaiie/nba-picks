@@ -505,7 +505,7 @@ function drawFavorites(focus) {
 }
 function season() {
   $("#content").innerHTML =
-    `<div class="intro"><h1>Standings & titles</h1>${deadlineCaption()}</div>${[
+    `<div class="intro"><h1>Standings & titles</h1>${deadlineCaption()}${state.standings?.length ? `<div class="seed-key" aria-label="Shading key">Picks vs. today's standings:${[["0", "Exact seed"], ["1", "1 seed off"], ["2", "2 seeds off"]].map(([n, label]) => `<span><i class="swatch seed-off-${n}"></i>${label}</span>`).join("")}</div>` : ""}</div>${[
       ["east", "Eastern Conference", EAST],
       ["west", "Western Conference", WEST],
     ]

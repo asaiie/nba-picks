@@ -941,17 +941,44 @@ th.mine {
   color: var(--muted);
   font-size: 11px;
 }
-.seed-table td.seed-off-0 {
-  background: #c5dec9;
+/* The Season tab drops the own-column highlight so it does not blur into the shading. */
+.standings-table .mine {
+  background: none;
 }
-.seed-table td.seed-off-1 {
-  background: #d9e8da;
+.seed-table td.seed-off-0,
+.seed-key .seed-off-0 {
+  background: #9ccaa5;
 }
-.seed-table td.seed-off-2 {
-  background: #e7eee3;
+.seed-table td.seed-off-1,
+.seed-key .seed-off-1 {
+  background: #c6e0c9;
+}
+.seed-table td.seed-off-2,
+.seed-key .seed-off-2 {
+  background: #e6efe2;
+}
+.seed-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.seed-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
 }
 .seed-table td.seed-off-0 .team-value {
-  color: var(--green);
+  color: #17492e;
   font-weight: 600;
 }
 @media (max-width: 650px) {
