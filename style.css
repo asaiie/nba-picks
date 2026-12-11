@@ -976,6 +976,7 @@ th.mine {
   width: 14px;
   height: 14px;
   border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(32, 33, 31, 0.15);
 }
 .seed-table td.seed-off-0 .team-value {
   color: #17492e;
